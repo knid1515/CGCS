@@ -1,0 +1,469 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CGCS V1.7 | Krunid Celebration</title><style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f5f2ed;color:#24314b}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:#dfbd79;color:#17243d;font-weight:bold}input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:9px;background:white}label{display:block;margin:12px 0 5px}header{background:#17243d;color:#fff;padding:18px;display:flex;align-items:center;gap:15px}header small{display:block;color:#e9cb91}nav{padding:12px;background:#24314b;display:flex;gap:8px;flex-wrap:wrap}nav button{background:#fff}main{max-width:1100px;margin:auto;padding:20px}.cover,.preview{background:radial-gradient(circle at top,#415779,#17243d);color:#f9dfaa;text-align:center;border-radius:24px;padding:35px 20px;overflow:hidden;position:relative}.cover{min-height:65vh;display:grid;place-content:center;gap:12px}.gift{font-size:100px;animation:bounce 2s infinite}.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{background:white;padding:20px;border-radius:18px}.preview img{max-width:100%;max-height:320px;border-radius:15px}.preview p{white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}.confetti{position:fixed;top:-20px;pointer-events:none;animation:fall 3s linear forwards;z-index:10}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}@keyframes bounce{50%{transform:translateY(-10px)}}footer{text-align:center;padding:20px;color:#666}.cardrow{padding:12px;border-bottom:1px solid #ddd;display:flex;gap:8px;align-items:center;flex-wrap:wrap}@media(max-width:700px){.layout{grid-template-columns:1fr}}@media print{header,nav,footer,.panel,.actions{display:none!important}.layout{display:block}.preview{print-color-adjust:exact}}
+
+#projection { position:fixed; inset:0; z-index:1000; background:#090d17; color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+#projectionStage { position:relative; width:100%; flex:1; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+#projectionCard { width:1280px; height:720px; flex:none; position:absolute; transform-origin:center; border-radius:0; padding:35px 65px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; overflow:hidden; }
+#projectionCard h2 { font-size:54px; margin:0; line-height:1.12; }
+#projectionCard h3 { font-size:42px; margin:0; line-height:1.12; }
+#projectionCard p { font-size:29px; margin:0; line-height:1.25; max-width:100%; }
+#projectionCard img { max-height:260px; max-width:85%; object-fit:contain; }
+#projectionCard .projectionContent { width:100%; display:flex; flex-direction:column; align-items:center; gap:8px; flex:none; transform-origin:center; }
+#projectionCard .projectionContent > div:first-child { font-size:72px!important; }
+#projectionTools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:10px; background:#17243d; width:100%; }
+#projection .confetti { z-index:1100; }
+body.projecting { overflow:hidden; }
+#projection:fullscreen { width:100%; height:100%; }
+@media print { #projection { display:none!important; } }
+
+.version-chip { display:inline-block; font-size:13px; padding:5px 10px; border-radius:20px; background:#dfbd79; color:#17243d; }
+.version-history { border-left:3px solid #dfbd79; padding-left:22px; margin:20px 0; }
+.version-entry { margin:0 0 24px; }
+.version-entry h3 { margin:0 0 6px; }
+.version-entry p { margin:0; line-height:1.6; }
+
+.manual-timeline { border-left:3px solid #dfbd79; padding-left:16px; margin:20px 0; }
+.manual-chapter { border:1px solid #e6dccb; border-radius:12px; margin:12px 0; background:#fffdf8; }
+.manual-chapter summary { cursor:pointer; padding:15px; font-weight:bold; color:#17243d; }
+.manual-chapter ol { padding:0 20px 12px 38px; line-height:1.75; overflow-wrap:anywhere; }
+.manual-chapter li { margin:8px 0; }
+</style></head><body><header><button id="toggle">☰</button><div><b>Krunid Celebration · CGCS V1.7</b><small>ระบบการ์ดอวยพรและแสดงความยินดีออนไลน์</small></div></header><nav id="nav"><button data-page="home">หน้าหลัก</button><button data-page="editor">สร้างการ์ด</button><button data-page="prompt">AI Image Prompt</button><button data-page="history">ประวัติ</button><button data-page="settings">ตั้งค่า</button><button data-page="help">คู่มือการใช้งาน</button><button data-page="versions">ประวัติเวอร์ชัน</button></nav><main>
+<section id="home" class="cover"><div class="gift">🎁</div><div><span class="version-chip">CGCS V1.7 · Detailed User Manual Edition</span></div><h1>ส่งความสุข สร้างรอยยิ้ม</h1><h2>Celebration & Greeting Card System</h2><p>Share Happiness, Create Smiles, Celebrate Memories</p><button data-page="editor">เริ่มสร้างการ์ด</button><button data-page="help">คู่มือการใช้งาน</button></section>
+<section id="editor" class="hidden layout"><div class="panel"><h2>สร้างการ์ดสองภาษา</h2><label>ประเภทงาน</label><select id="event"></select><label>แม่แบบ</label><select id="theme"></select><label>ภาษา</label><select id="lang"><option value="both">สองภาษา</option><option value="th">ไทย</option><option value="en">English</option></select><label>ชื่อผู้รับ (ไทย)</label><input id="toTh" value="คุณสมใจ"><label>ชื่อผู้รับ (English)</label><input id="toEn" value="Somjai"><label>ชื่อผู้ส่ง (ไทย)</label><input id="fromTh" value="ครูนิด"><label>ชื่อผู้ส่ง (English)</label><input id="fromEn" value="Krunid"><label>คำอวยพรไทย</label><textarea id="msgTh">ขอให้มีความสุข สุขภาพแข็งแรง สมหวังทุกประการ</textarea><label>คำอวยพร English</label><textarea id="msgEn">Wishing you happiness, good health and wonderful memories.</textarea><label>ภาพผู้รับ (ไม่เกิน 1 MB)</label><input id="photo" type="file" accept="image/*"><label>เพลง</label><select id="song"><option value="birthday">Happy Birthday (บรรเลง)</option><option value="original">Celebration (ทำนองต้นฉบับ)</option><option value="none">ไม่ใช้เพลง</option></select><div class="actions"><button data-page="prompt">สร้าง Prompt ภาพ</button><button id="save">บันทึก</button><button id="publish">เผยแพร่ออนไลน์</button><button id="share">คัดลอกลิงก์</button><button id="print">พิมพ์ / PDF</button></div><p id="status" role="status"></p></div><div><div id="preview" class="preview"></div><div class="actions"><button id="play">♫ ทดลองเพลง</button><button id="stop">หยุดเพลง</button><button id="projectEditor">🖥 โหมดโปรเจคเตอร์</button><button id="surprise">ทดลองเปิดของขวัญ</button></div></div></section>
+<section id="prompt" class="panel hidden">
+<h2>AI Image Prompt | สร้างพรอมต์ภาพ</h2>
+<p>ใช้ข้อมูลล่าสุดจากหน้าสร้างการ์ด ไม่ส่งข้อมูลไปยัง AI อัตโนมัติ</p>
+<label for="promptRatio">ขนาดภาพ</label>
+<select id="promptRatio"><option>16:9 — 1920 × 1080 (โปรเจคเตอร์)</option><option>9:16 — 1080 × 1920 (มือถือ)</option><option>1:1 — 1080 × 1080</option><option>4:5 — 1080 × 1350</option><option>A4 — 2480 × 3508</option></select>
+<label for="promptStyle">สไตล์เพิ่มเติม</label>
+<select id="promptStyle"><option>ตามแม่แบบการ์ด</option><option>3D Chibi</option><option>Photorealistic</option><option>Thai Luxury</option><option>Watercolor</option><option>Cinematic</option></select>
+<label for="promptMode">รูปแบบภาพ</label>
+<select id="promptMode"><option value="full">การ์ดพร้อมข้อความ</option><option value="bg">พื้นหลังไม่มีข้อความ</option><option value="portrait">ภาพบุคคลไม่มีข้อความ</option></select>
+<label for="promptExtra">รายละเอียดเพิ่มเติม</label><textarea id="promptExtra" rows="3" placeholder="เช่น ดอกไม้สีทอง แสงอบอุ่น"></textarea>
+<div class="actions"><button id="generatePrompt">สร้าง Prompt</button><button id="copyPrompt">คัดลอก Prompt</button><button data-page="editor">กลับไปสร้างการ์ด / อัปโหลดภาพ</button></div>
+<label for="promptOutput">MASTER PROMPT</label><textarea id="promptOutput" rows="16"></textarea><p id="promptStatus" role="status"></p>
+<p><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT</a> · <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">เปิด Gemini</a></p>
+<p>หากใช้ภาพอ้างอิง ให้แนบภาพด้วยตนเองในเครื่องมือ AI แล้วนำภาพ PNG/JPEG/WebP ไม่เกิน 1 MB กลับมาอัปโหลดในหน้าสร้างการ์ด</p>
+</section>
+<section id="history" class="panel hidden"><h2>ประวัติการ์ดในเครื่อง</h2><div id="onlineRecords"></div><div id="records"></div></section><section id="settings" class="panel hidden"><h2>ตั้งค่า</h2><p>เวอร์ชันปัจจุบัน: CGCS V1.7</p><button data-page="versions">ดูประวัติการพัฒนา</button><label>Google Apps Script Web App URL (สำหรับเปิดระบบฐานข้อมูล)</label><input id="endpoint" type="url"><button id="config">บันทึกการตั้งค่า</button><p>Demo Mode เก็บข้อมูลในเบราว์เซอร์ ส่วนระบบออนไลน์ให้เปิด Web App ที่ติดตั้งแล้ว</p><button id="openServer">เปิด Web App</button></section><section id="help" class="panel hidden">
+<h2>คู่มือการใช้งานอย่างละเอียด | User Manual</h2>
+<p>เลือกหัวข้อเพื่อเปิดอ่านทีละขั้นตอน</p>
+<div class="manual-timeline"><details class="manual-chapter"><summary>15. สร้างภาพด้วย AI Prompt</summary><ol><li>กรอกข้อมูลการ์ด แล้วเปิดเมนู AI Image Prompt</li><li>เลือกขนาด สไตล์ และรูปแบบภาพ กดสร้าง Prompt</li><li>คัดลอกไปยัง ChatGPT หรือ Gemini และแนบภาพอ้างอิงเองหากต้องการ</li><li>นำภาพที่สร้างกลับมาอัปโหลดในหน้าสร้างการ์ด ขนาดไม่เกิน 1 MB</li></ol></details>
+<details class="manual-chapter" open>
+<summary>01. เริ่มต้นใช้งาน</summary>
+<ol>
+<li>เปิด index.html เพื่อทดลอง หรือเปิดเว็บไซต์ GitHub Pages ที่เผยแพร่แล้ว</li>
+<li>กด เริ่มสร้างการ์ด หรือเมนู สร้างการ์ด</li>
+<li>ทดลองด้วยข้อมูลตัวอย่างได้ทันทีโดยไม่ต้องเชื่อมฐานข้อมูล</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>02. สร้างการ์ดอวยพร</summary>
+<ol>
+<li>เลือกประเภทงาน เช่น วันเกิด รับปริญญา หรือเกษียณ</li>
+<li>เลือกแม่แบบจาก 12 โทนสี</li>
+<li>เลือกภาษาไทย English หรือสองภาษา</li>
+<li>กรอกชื่อผู้รับ ผู้ส่ง และคำอวยพรในช่องภาษาที่เลือก</li>
+<li>ตรวจสอบตัวอย่างด้านขวา หรือด้านล่างบนมือถือ</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>03. เพิ่มภาพและเพลง</summary>
+<ol>
+<li>เลือกภาพ PNG, JPEG หรือ WebP ขนาดไม่เกิน 1 MB โดยได้รับอนุญาตจากเจ้าของภาพ</li>
+<li>เลือก Happy Birthday, Celebration หรือไม่ใช้เพลง</li>
+<li>กด ทดลองเพลง เพื่อฟังทำนอง และกด หยุดเพลง เมื่อต้องการ</li>
+<li>เพลงเป็นเสียงบรรเลงที่สร้างในเบราว์เซอร์ ไม่ใช่ไฟล์ MP3 และเล่นหลังผู้ใช้กดปุ่ม</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>04. ทดลองเปิดของขวัญ</summary>
+<ol>
+<li>กด ทดลองเปิดของขวัญ</li>
+<li>กด เปิดของขวัญ เพื่อแสดงการ์ดพร้อมเพลงและกระดาษโปรย</li>
+<li>กด เป่าเทียน เพื่อแสดงคำอธิษฐานและเอฟเฟกต์จำลอง ไม่ใช้ไมโครโฟน</li>
+<li>กลับไปเมนู สร้างการ์ด เพื่อแก้ไข</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>05. บันทึกและจัดการประวัติ</summary>
+<ol>
+<li>กด บันทึก เพื่อเก็บสำเนาการ์ดในเบราว์เซอร์</li>
+<li>เปิดเมนู ประวัติ แล้วกด แก้ไข เพื่อโหลดข้อมูลเดิม</li>
+<li>เมื่อบันทึกอีกครั้งจะสร้างสำเนาใหม่ ไม่เขียนทับรายการเดิม</li>
+<li>กด ลบ และยืนยันเมื่อต้องการลบสำเนาในเครื่อง</li>
+<li>ข้อมูลในเครื่องไม่ซิงก์ข้ามอุปกรณ์ และอาจหายเมื่อเคลียร์ข้อมูลเว็บไซต์</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>06. แชร์ลิงก์แบบไม่ใช้ฐานข้อมูล</summary>
+<ol>
+<li>เปิดโปรแกรมจากเว็บไซต์ที่เผยแพร่แล้ว ไม่ใช่ไฟล์ในเครื่อง</li>
+<li>สร้างการ์ดแล้วกด คัดลอกลิงก์ หากคัดลอกอัตโนมัติไม่ได้ให้คัดลอกจากกล่องข้อความ</li>
+<li>ส่งลิงก์ผ่าน LINE หรือช่องทางที่ต้องการ</li>
+<li>ข้อมูลและภาพอยู่ในลิงก์ จึงอาจยาวมาก ควรใช้การ์ดออนไลน์หากมีภาพ</li>
+<li>ลิงก์แบบนี้ยกเลิกเผยแพร่จากเซิร์ฟเวอร์ไม่ได้</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>07. เผยแพร่การ์ดออนไลน์</summary>
+<ol>
+<li>ตั้งค่า Web App URL ตามหัวข้อติดตั้ง แล้วกด เปิด Web App</li>
+<li>สร้างการ์ดใน Web App และกด เผยแพร่ออนไลน์</li>
+<li>ยืนยันว่าผู้มีลิงก์สามารถดูภาพและข้อความได้</li>
+<li>รอจนระบบแสดงลิงก์และรหัสยกเลิก เก็บทั้งสองรายการไว้ โดยไม่ส่งรหัสลับให้ผู้รับ</li>
+<li>เปิด ประวัติ ในเบราว์เซอร์เดิมเพื่อคัดลอกลิงก์ แชร์ LINE หรือยกเลิกเผยแพร่</li>
+<li>การเผยแพร่ยังไม่มีระบบ PIN หรือจำกัดโควตา ควรใช้ทดสอบก่อนเปิดสาธารณะ</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>08. สำหรับผู้รับการ์ด</summary>
+<ol>
+<li>เปิดลิงก์ที่ได้รับผ่านเบราว์เซอร์</li>
+<li>กด เปิดของขวัญ เพื่อเริ่มเพลงและแสดงคำอวยพร</li>
+<li>กด หยุดเพลง หากไม่ต้องการเสียง หรือเลือกโหมดโปรเจคเตอร์</li>
+<li>หากลิงก์ออนไลน์ถูกยกเลิกหรือโหลดไม่ได้ ให้ติดต่อผู้ส่ง</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>09. แสดงเต็มจอบนโปรเจคเตอร์</summary>
+<ol>
+<li>เชื่อมต่อคอมพิวเตอร์กับโปรเจคเตอร์ผ่าน HDMI หรือระบบแคสต์ และเลือกจอที่ต้องการ</li>
+<li>กด โหมดโปรเจคเตอร์ จากหน้าสร้างการ์ดหรือหน้าผู้รับ</li>
+<li>กด เต็มจอ แล้วกด เปิดของขวัญ หากยังไม่ได้เปิด</li>
+<li>ใช้ปุ่ม เล่นเพลง หยุดเพลง หรือ ฉลอง ตามต้องการ</li>
+<li>กด H หรือดับเบิลคลิกพื้นที่การ์ดเพื่อซ่อนหรือคืนแถบควบคุม</li>
+<li>กด Esc หรือปุ่ม ออก เพื่อกลับ หากเบราว์เซอร์ไม่รองรับ Fullscreen ให้ใช้โหมดเต็มพื้นที่เว็บ หรือ F11 บนคอมพิวเตอร์ที่รองรับ</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>10. พิมพ์การ์ดและ PDF</summary>
+<ol>
+<li>กลับไปหน้าสร้างการ์ด ตรวจสอบตัวอย่าง</li>
+<li>กด พิมพ์ / PDF แล้วเลือกเครื่องพิมพ์หรือ Save as PDF หากอุปกรณ์รองรับ</li>
+<li>เปิดการพิมพ์พื้นหลังหากต้องการสีเต็ม ตรวจสอบตัวอย่างก่อนพิมพ์</li>
+<li>PDF เป็นภาพนิ่ง ไม่มีเพลงหรือเอฟเฟกต์</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>11. ติดตั้ง Google Apps Script</summary>
+<ol>
+<li>สร้าง Google Sheets ใหม่ แล้วเลือก ส่วนขยาย &gt; Apps Script</li>
+<li>สร้างไฟล์ code.gs, Setup.gs, index.html, javascript.html และ style.html แล้ววางโค้ดจากโฟลเดอร์ GoogleAppsScript ให้ตรงชื่อ</li>
+<li>เรียก setupOnline หนึ่งครั้งและอนุญาตสิทธิ์ เพื่อสร้าง Settings, OnlineCards และโฟลเดอร์ Drive</li>
+<li>เลือก Deploy &gt; New deployment &gt; Web app; Execute as Me; เลือก Anyone หากนโยบายบัญชีอนุญาต สำหรับทดสอบลิงก์สาธารณะ</li>
+<li>คัดลอก URL ที่ลงท้าย /exec ไปยังเมนู ตั้งค่า ของ GitHub แล้วกด บันทึกการตั้งค่า และ เปิด Web App</li>
+<li>หากอัปเดตจากรุ่นเดิม ให้แก้ deployment เดิมเป็น New version ไม่ต้องรัน Setup ซ้ำหากฐานข้อมูลพร้อมแล้ว</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>12. ติดตั้ง GitHub Pages</summary>
+<ol>
+<li>สร้าง Repository ชื่อ CGCS หรือชื่อที่ต้องการ</li>
+<li>อัปโหลด index.html ที่อยู่ด้านนอกโฟลเดอร์ GoogleAppsScript</li>
+<li>เปิด Settings &gt; Pages เลือก Deploy from a branch, main, /root แล้ว Save</li>
+<li>เปิด URL ที่ GitHub แสดงเมื่อเผยแพร่สำเร็จ แล้วทดลองสร้างการ์ด</li>
+<li>GitHub เป็นหน้า Demo และทางเข้า Web App การเผยแพร่ลง Sheets ต้องทำใน Web App</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>13. แก้ปัญหาเบื้องต้น</summary>
+<ol>
+<li>ไม่มีเสียง: กดทดลองเพลงหรือเปิดของขวัญ ตรวจระดับเสียงและเลือกเพลงที่ไม่ใช่ ไม่ใช้เพลง</li>
+<li>ภาพไม่ขึ้น: ตรวจชนิดและขนาดไฟล์ แล้วเลือกใหม่</li>
+<li>เผยแพร่ไม่ได้: ตรวจว่าเปิด Web App /exec และอนุญาตสิทธิ์แล้ว</li>
+<li>ประวัติหาย: ตรวจว่าใช้เบราว์เซอร์และเว็บไซต์เดิม ไม่ได้ล้างข้อมูล</li>
+<li>เต็มจอไม่ได้: ใช้โหมดเต็มพื้นที่เว็บหรือ F11 หากรองรับ</li>
+<li>ยังเห็นเวอร์ชันเดิม: ตรวจ deployment และรีเฟรชหน้าเว็บ</li>
+</ol>
+</details>
+<details class="manual-chapter">
+<summary>14. ตรวจสอบเวอร์ชันและข้อจำกัด</summary>
+<ol>
+<li>ดูเลขเวอร์ชันบนหัวเว็บ หน้าปก ท้ายเว็บ หรือเมนู ประวัติเวอร์ชัน</li>
+<li>V1.6 เพิ่มคู่มือภายในโปรแกรม ไม่เปลี่ยนฐานข้อมูล 2 ชีต</li>
+<li>ยังไม่รองรับ QR, MP4, PIN, อัปโหลด MP3 หรือเป่าเทียนผ่านไมโครโฟน</li>
+<li>สำรองข้อมูลก่อนแก้ไขฐานข้อมูล และไม่เผยแพร่ภาพส่วนบุคคลโดยไม่ได้รับอนุญาต</li>
+</ol>
+</details>
+</div>
+<div class="actions"><button data-page="editor">เริ่มสร้างการ์ด</button><button data-page="settings">ตั้งค่า</button><button data-page="versions">ประวัติเวอร์ชัน</button></div>
+</section>
+<section id="versions" class="panel hidden">
+<h2>ประวัติการพัฒนา | Version History</h2>
+<p><span class="version-chip">เวอร์ชันปัจจุบัน V1.7</span></p>
+<div class="version-history">
+<article class="version-entry">
+<h3>V1.7 – AI Image Prompt Edition</h3><p>เพิ่มเครื่องมือสร้างพรอมต์ภาพจากข้อมูลการ์ด</p><h3>V1.6 – Detailed User Manual Edition</h3>
+<p>เพิ่มคู่มือภายในโปรแกรม 14 หัวข้อแบบ Timeline</p>
+</article>
+<article class="version-entry">
+<h3>V1.5 – Version History Edition</h3>
+<p>เพิ่มป้ายเวอร์ชันและประวัติการพัฒนา</p>
+</article>
+<article class="version-entry">
+<h3>V1.4 – Lite & Fast Edition</h3>
+<p>ลดฐานข้อมูลเหลือ 2 ชีต และลดการอ่านข้อมูล</p>
+</article>
+<article class="version-entry">
+<h3>V1.3 – Projector Edition</h3>
+<p>เพิ่มโหมดโปรเจคเตอร์เต็มจอ 16:9</p>
+</article>
+<article class="version-entry">
+<h3>V1.2 – Online Sharing Edition</h3>
+<p>เผยแพร่การ์ดออนไลน์ผ่าน Google Apps Script</p>
+</article>
+<article class="version-entry">
+<h3>V1.1 – Bilingual Edition</h3>
+<p>การ์ดสองภาษา แม่แบบและเพลงประกอบ</p>
+</article>
+<article class="version-entry">
+<h3>V1.0 – Initial Design</h3>
+<p>กำหนดแนวคิดและโครงสร้างโปรแกรม</p>
+</article>
+</div>
+</section>
+<section id="receiver" class="hidden"><div id="giftView" class="cover"><div class="gift">🎁</div><h2>มีของขวัญพิเศษสำหรับคุณ</h2><button id="projectGift">🖥 โหมดโปรเจคเตอร์</button><button id="unwrap">เปิดของขวัญ</button></div><div id="received" class="preview hidden"></div><div id="receiverActions" class="actions hidden"><button id="projectReceiver">🖥 เต็มจอโปรเจคเตอร์</button><button id="candles">🎂 เป่าเทียน</button><button id="mute">หยุดเพลง</button></div></section></main>
+<div id="projection" class="hidden" role="dialog" aria-modal="true" aria-label="โหมดโปรเจคเตอร์">
+  <div id="projectionStage"><div id="projectionCard" class="preview"></div></div>
+  <div id="projectionTools">
+    <button id="projectionOpen">🎁 เปิดของขวัญ</button>
+    <button id="projectionMusic">♫ เล่นเพลง</button>
+    <button id="projectionStop">หยุดเพลง</button>
+    <button id="projectionCelebrate">🎉 ฉลอง</button>
+    <button id="projectionFull">เต็มจอ</button>
+    <button id="projectionHide">ซ่อนแถบควบคุม (H)</button>
+    <button id="projectionExit">ออก (Esc)</button>
+  </div>
+</div>
+<footer><button data-page="help">คู่มือการใช้งาน</button> <button data-page="versions" class="version-chip">CGCS V1.7 · ประวัติการพัฒนา</button><p>พัฒนาโดย ครูกฤตัชญ์ ทัศนศร · © 2026 Krunid Studio</p></footer><script>
+const $=id=>document.getElementById(id);
+const events=[['วันเกิด','Happy Birthday','🎂'],['แต่งงาน','Happy Wedding','💍'],['ครบรอบแต่งงาน','Happy Anniversary','💖'],['รับปริญญา','Congratulations','🎓'],['เลื่อนตำแหน่ง','Congratulations','🏆'],['เกษียณ','Happy Retirement','💐'],['เปิดกิจการ','Grand Opening','🎉'],['ขึ้นบ้านใหม่','Happy New Home','🏠'],['ปีใหม่','Happy New Year','🎆'],['สงกรานต์','Happy Songkran','💦'],['วันแม่','Happy Mother’s Day','🌼'],['วันพ่อ','Happy Father’s Day','🌻'],['วาเลนไทน์','Happy Valentine’s Day','❤️'],['คริสต์มาส','Merry Christmas','🎄'],['ขอบคุณ','Thank You','🌷'],['ให้กำลังใจ','You Can Do It','⭐'],['หายป่วยไว ๆ','Get Well Soon','🌸'],['แสดงความยินดี','Congratulations','🎊'],['วันสำคัญโรงเรียน','School Celebration','🎈'],['ทั่วไป','Best Wishes','🎁']];
+const themes=[['Royal Luxury','#17243d','#f9dfaa'],['Pastel Sweet','#f9dce8','#793451'],['3D Cartoon','#7449a5','#fff'],['Minimalist','#f5f2ed','#333'],['Thai Elegance','#673d22','#ffe0a0'],['Black Gold','#151515','#f5d181'],['Romantic','#922c4b','#fff'],['Floral Garden','#dcebdc','#28573b'],['Rainbow Party','#4555b0','#fff'],['Memory Book','#e9d5b9','#543e30'],['Galaxy Magic','#302050','#fff'],['Celebration','#075c65','#fff']];
+const fields=['event','theme','lang','toTh','toEn','fromTh','fromEn','msgTh','msgEn','song'];
+let photo='',activeCard=null,ctx=null,osc=[];
+events.forEach((e,i)=>$('event').add(new Option(e[0],i)));themes.forEach((e,i)=>$('theme').add(new Option(e[0],i)));
+function data(){return Object.fromEntries([...fields.map(k=>[k,$(k).value]),['photo',photo]]);}
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+function render(el,d){const e=events[Number(d.event)]||events[0],t=themes[Number(d.theme)]||themes[0];el.replaceChildren();el.style.background=t[1];el.style.color=t[2];el.append(node('div',e[2]));el.firstChild.style.fontSize='70px';if(d.lang!=='en')el.append(node('h2',e[0]),node('h3',d.toTh));if(d.lang!=='th')el.append(node('h2',e[1]),node('h3',d.toEn));if(/^data:image\/(png|jpeg|webp);base64,/.test(d.photo||'')){const img=document.createElement('img');img.src=d.photo;el.append(img);}if(d.lang!=='en')el.append(node('p',d.msgTh),node('p','จาก '+d.fromTh));if(d.lang!=='th')el.append(node('p',d.msgEn),node('p','From '+d.fromEn));}
+function page(id){document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==id));if(id==='editor')render($('preview'),data());if(id==='history'){historyView();onlineHistory();}window.scrollTo(0,0);}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>page(b.dataset.page));$('toggle').onclick=()=>$('nav').classList.toggle('hidden');fields.forEach(k=>$(k).oninput=()=>render($('preview'),data()));$('photo').onchange=()=>{const f=$('photo').files[0];if(!f)return;if(f.size>1048576||!['image/png','image/jpeg','image/webp'].includes(f.type)){alert('เลือก PNG/JPEG/WebP ไม่เกิน 1 MB');return;}const r=new FileReader();r.onload=()=>{photo=r.result;render($('preview'),data());};r.readAsDataURL(f);};
+function stop(){osc.forEach(o=>{try{o.stop();}catch(e){}});osc=[];}
+function music(song){stop();if(song==='none')return;ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const notes=song==='birthday'?[67,67,69,67,72,71,67,67,69,67,74,72,67,67,79,76,72,71,69,77,77,76,72,74,72]:[60,64,67,72,71,67,64,65,69,72,74,72,67,64,60];let time=ctx.currentTime+.05;notes.forEach((n,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=440*2**((n-69)/12);o.connect(g);g.connect(ctx.destination);const dur=(song==='birthday'&&[5,11,18,24].includes(i))?.75:.34;g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(.12,time+.025);g.gain.exponentialRampToValueAtTime(.001,time+dur);o.start(time);o.stop(time+dur+.02);osc.push(o);time+=dur;});}
+function confetti(){for(let i=0;i<65;i++){const n=node('span',['🎊','✦','●','◆'][i%4]);n.className='confetti';n.style.left=Math.random()*100+'vw';n.style.color=['#eab84e','#e77a9b','#67b6cf'][i%3];n.style.animationDelay=Math.random()+'s';(document.getElementById('projection') && !document.getElementById('projection').classList.contains('hidden') ? document.getElementById('projection') : document.body).append(n);setTimeout(()=>n.remove(),4200);}}
+function list(){try{return JSON.parse(localStorage.getItem('cgcsCards')||'[]');}catch(e){return [];}}
+$('save').onclick=()=>{try{localStorage.setItem('cgcsCards',JSON.stringify([{id:Date.now(),...data()},...list()]));$('status').textContent='บันทึกในเครื่องแล้ว';}catch(e){$('status').textContent='พื้นที่จัดเก็บไม่เพียงพอ';}};
+function historyView(){$('records').replaceChildren();list().forEach(d=>{const row=node('div','');row.className='cardrow';row.append(node('span',d.toTh+' · '+events[d.event][0]));const edit=node('button','แก้ไข');edit.onclick=()=>{fields.forEach(k=>$(k).value=d[k]);photo=d.photo;page('editor');};const del=node('button','ลบ');del.onclick=()=>{if(confirm('ลบการ์ด?')){localStorage.setItem('cgcsCards',JSON.stringify(list().filter(x=>x.id!==d.id)));historyView();}};row.append(edit,del);$('records').append(row);});}
+$('share').onclick=async()=>{const url=new URL(location.href);url.hash='card='+encodeURIComponent(JSON.stringify(data()));try{await navigator.clipboard.writeText(url.href);$('status').textContent='คัดลอกลิงก์แล้ว';}catch(e){prompt('คัดลอกลิงก์',url.href);}};$('print').onclick=()=>window.print();$('play').onclick=()=>music($('song').value);$('stop').onclick=stop;$('surprise').onclick=()=>{activeCard=data();showGift();};
+function showGift(){page('receiver');$('giftView').classList.remove('hidden');$('received').classList.add('hidden');$('receiverActions').classList.add('hidden');}
+$('unwrap').onclick=()=>{$('giftView').classList.add('hidden');$('received').classList.remove('hidden');$('receiverActions').classList.remove('hidden');render($('received'),activeCard);music(activeCard.song);confetti();};$('candles').onclick=()=>{confetti();$('received').append(node('h3','✨ ขอให้ทุกคำอธิษฐานเป็นจริง'));};$('mute').onclick=stop;
+$('endpoint').value=localStorage.getItem('cgcsEndpoint')||'';$('config').onclick=()=>{localStorage.setItem('cgcsEndpoint',$('endpoint').value);alert('บันทึกแล้ว');};$('openServer').onclick=()=>{const u=$('endpoint').value;if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))location.href=u;else alert('กรุณากรอก Web App URL');};
+
+function online() {
+  return typeof google !== 'undefined' && google.script && google.script.run;
+}
+function onlineList() {
+  try {
+    return JSON.parse(localStorage.getItem('cgcsOnline') || '[]');
+  } catch (e) {
+    return [];
+  }
+}
+function copyLink(url) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).catch(() => prompt('คัดลอกลิงก์', url));
+  } else {
+    prompt('คัดลอกลิงก์', url);
+  }
+}
+$('publish').onclick = () => {
+  if (!online()) {
+    alert('เปิด Google Apps Script Web App จากเมนูตั้งค่าก่อนเผยแพร่');
+    return;
+  }
+  if (!confirm('ผู้ที่มีลิงก์จะสามารถดูข้อความและภาพได้ ต้องการเผยแพร่หรือไม่?')) return;
+  $('publish').disabled = true;
+  $('status').textContent = 'กำลังเผยแพร่...';
+  google.script.run.withSuccessHandler(result => {
+    $('publish').disabled = false;
+    try {
+      localStorage.setItem('cgcsOnline', JSON.stringify([{...result, name: data().toTh || data().toEn}, ...onlineList()]));
+      $('status').textContent = 'เผยแพร่แล้ว กรุณาเก็บลิงก์และรหัสยกเลิกไว้';
+    } catch (e) {
+      $('status').textContent = 'เผยแพร่แล้ว แต่บันทึกประวัติไม่ได้';
+    }
+    prompt('ลิงก์การ์ด', result.url);
+    prompt('รหัสยกเลิกเผยแพร่ (เก็บเป็นความลับ)', result.secret);
+  }).withFailureHandler(error => {
+    $('publish').disabled = false;
+    $('status').textContent = error.message;
+  }).publishCard(data());
+};
+function onlineHistory() {
+  const el = $('onlineRecords');
+  el.replaceChildren();
+  onlineList().forEach(record => {
+    const row = node('div', '');
+    row.className = 'cardrow';
+    row.append(node('span', record.name + ' · ออนไลน์'));
+    const copy = node('button', 'คัดลอกลิงก์');
+    copy.onclick = () => copyLink(record.url);
+    const line = node('button', 'แชร์ LINE');
+    line.onclick = () => window.open('https://line.me/R/msg/text/?' + encodeURIComponent(record.url), '_blank', 'noopener');
+    const revoke = node('button', 'ยกเลิกเผยแพร่');
+    revoke.onclick = () => {
+      if (!online()) return alert('กรุณาเปิด Web App');
+      if (!confirm('ยกเลิกเผยแพร่การ์ดนี้?')) return;
+      revoke.disabled = true;
+      google.script.run.withSuccessHandler(() => {
+        localStorage.setItem('cgcsOnline', JSON.stringify(onlineList().filter(x => x.id !== record.id)));
+        onlineHistory();
+      }).withFailureHandler(e => {
+        revoke.disabled = false;
+        alert(e.message);
+      }).revokeCard(record.id, record.secret);
+    };
+    row.append(copy, line, revoke);
+    el.append(row);
+  });
+}
+
+if(window.CGCS_CARD_ID && online()){page('receiver');$('unwrap').disabled=true;google.script.run.withSuccessHandler(d=>{activeCard=d;showGift();$('unwrap').disabled=false;}).withFailureHandler(e=>{$('giftView').textContent=e.message;}).getCard(window.CGCS_CARD_ID);}else if(location.hash.startsWith('#card=')){try{activeCard=JSON.parse(decodeURIComponent(location.hash.slice(6)));showGift();}catch(e){page('home');}}else page('home');
+
+let projectionData = null;
+let projectionFocus = null;
+let projectionOpened = false;
+function fitProjection() {
+  if ($('projection').classList.contains('hidden')) return;
+  const stage = $('projectionStage');
+  const card = $('projectionCard');
+  const content = card.querySelector('.projectionContent');
+  if (content) {
+    content.style.transform = 'none';
+    const scale = Math.min(1, 650 / Math.max(1, content.scrollHeight));
+    content.style.transform = `scale(${scale})`;
+  }
+  card.style.transform = `scale(${Math.min(stage.clientWidth / 1280, stage.clientHeight / 720)})`;
+}
+function requestProjectionFull() {
+  const el = $('projection');
+  const request = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (request) {
+    try { Promise.resolve(request.call(el)).catch(() => {}); } catch (error) {}
+  }
+}
+function openProjection(d, opened) {
+  if (!d) return;
+  projectionFocus = document.activeElement;
+  projectionData = d;
+  projectionOpened = false;
+  $('projection').classList.remove('hidden');
+  $('projectionTools').classList.remove('hidden');
+  document.body.classList.add('projecting');
+  const card = $('projectionCard');
+  card.replaceChildren();
+  card.style.background = '#17243d';
+  card.style.color = '#f9dfaa';
+  const gift = node('div', '🎁');
+  gift.className = 'gift';
+  card.append(gift, node('h2', 'มีของขวัญพิเศษสำหรับคุณ'));
+  $('projectionOpen').classList.remove('hidden');
+  if (opened) revealProjection(false);
+  requestProjectionFull();
+  fitProjection();
+  $('projectionExit').focus();
+}
+function revealProjection(playSound = true) {
+  if (!projectionData || projectionOpened) return;
+  projectionOpened = true;
+  const card = $('projectionCard');
+  render(card, projectionData);
+  const content = node('div', '');
+  content.className = 'projectionContent';
+  content.append(...Array.from(card.childNodes));
+  card.append(content);
+  const img = content.querySelector('img');
+  if (img) img.addEventListener('load', fitProjection);
+  $('projectionOpen').classList.add('hidden');
+  fitProjection();
+  if (playSound) { music(projectionData.song); confetti(); }
+}
+function closeProjection() {
+  stop();
+  $('projection').classList.add('hidden');
+  document.body.classList.remove('projecting');
+  if (document.fullscreenElement === $('projection') && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  if (projectionFocus) projectionFocus.focus();
+}
+$('projectEditor').onclick = () => openProjection(data(), false);
+$('projectGift').onclick = () => openProjection(activeCard, false);
+$('projectReceiver').onclick = () => openProjection(activeCard, true);
+$('projectionOpen').onclick = () => revealProjection();
+$('projectionMusic').onclick = () => { if (projectionData) music(projectionData.song); };
+$('projectionStop').onclick = stop;
+$('projectionCelebrate').onclick = confetti;
+$('projectionFull').onclick = requestProjectionFull;
+$('projectionExit').onclick = closeProjection;
+function toggleProjectionTools() {
+  $('projectionTools').classList.toggle('hidden');
+  fitProjection();
+}
+$('projectionHide').onclick = toggleProjectionTools;
+$('projectionStage').addEventListener('dblclick', toggleProjectionTools);
+window.addEventListener('resize', fitProjection);
+document.addEventListener('fullscreenchange', fitProjection);
+document.addEventListener('keydown', event => {
+  if ($('projection').classList.contains('hidden')) return;
+  if (event.key === 'Escape') closeProjection();
+  if (event.key.toLowerCase() === 'h') toggleProjectionTools();
+  if (event.key === 'Enter' && !projectionOpened && event.target.tagName !== 'BUTTON') revealProjection();
+});
+
+function generateImagePrompt() {
+    const d = data();
+    const event = events[Number(d.event)] || events[0];
+    const theme = themes[Number(d.theme)] || themes[0];
+    const mode = $('promptMode').value;
+    const lines = [
+        'MASTER PROMPT — CGCS V1.7 AI IMAGE DESIGN',
+        'คุณคือ Professional Graphic Designer สร้างภาพสำหรับการ์ดอวยพรออนไลน์',
+        'ประเภทงาน: ' + event[0] + ' / ' + event[1],
+        'แม่แบบ: ' + theme[0] + ' สีพื้น ' + theme[1] + ' สีข้อความ ' + theme[2],
+        'สไตล์: ' + $('promptStyle').value,
+        'ขนาดเป้าหมาย: ' + $('promptRatio').value,
+        'จัดองค์ประกอบสมดุล มีระยะปลอดภัยรอบภาพ 8% เหมาะกับการแสดงบนจอ',
+        'หากแนบภาพอ้างอิง ให้รักษาเอกลักษณ์ใบหน้าและสัดส่วนบุคคล ไม่สร้างบุคคลแทนโดยพลการ'
+    ];
+    if (mode === 'full') {
+        lines.push('สร้างการ์ดพร้อมข้อความตามข้อมูลต่อไปนี้เท่านั้น');
+        if (d.lang !== 'en') {
+            lines.push('หัวการ์ด: ' + event[0], 'ผู้รับ: ' + d.toTh, 'คำอวยพร: ' + d.msgTh, 'ผู้ส่ง: ' + d.fromTh);
+        }
+        if (d.lang !== 'th') {
+            lines.push('Heading: ' + event[1], 'Recipient: ' + d.toEn, 'Greeting: ' + d.msgEn, 'From: ' + d.fromEn);
+        }
+    } else {
+        lines.push(mode === 'bg' ? 'สร้างเฉพาะพื้นหลัง เว้นพื้นที่สำหรับวางข้อความและภาพบุคคล ไม่ใส่ตัวอักษร' : 'สร้างภาพบุคคลจากภาพอ้างอิง ฉากเข้ากับประเภทงาน ไม่ใส่ตัวอักษร');
+    }
+    if ($('promptExtra').value.trim()) {
+        lines.push('รายละเอียดเพิ่มเติม: ' + $('promptExtra').value.trim());
+    }
+    lines.push('ห้ามสะกดผิด ห้ามสร้างชื่อหรือข้อมูลเพิ่ม ห้ามลายน้ำ ห้าม mockup ส่งออกเป็นภาพ PNG เดี่ยว');
+    $('promptOutput').value = lines.join('\n');
+    $('promptStatus').textContent = 'สร้าง Prompt แล้ว สามารถแก้ไขก่อนคัดลอกได้';
+}
+$('generatePrompt').onclick = generateImagePrompt;
+$('copyPrompt').onclick = async function () {
+    if (!$('promptOutput').value) generateImagePrompt();
+    try {
+        await navigator.clipboard.writeText($('promptOutput').value);
+        $('promptStatus').textContent = 'คัดลอก Prompt แล้ว';
+    } catch (error) {
+        $('promptOutput').focus();
+        $('promptOutput').select();
+        $('promptStatus').textContent = 'เลือกข้อความแล้ว กด Ctrl+C หรือคัดลอกจากเมนูของอุปกรณ์';
+    }
+};
+</script></body></html>
